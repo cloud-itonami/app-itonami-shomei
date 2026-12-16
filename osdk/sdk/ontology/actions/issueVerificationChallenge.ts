@@ -11,17 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace issueVerificationChallenge {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    challengeExpiry: {
-      displayName: 'ChallengeExpiry';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    challengeIssuedAt: {
-      displayName: 'ChallengeIssuedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     challengeNonce: {
       displayName: 'ChallengeNonce';
@@ -53,22 +47,52 @@ export namespace issueVerificationChallenge {
       nullable: false;
       type: 'string';
     };
+    expiresAt: {
+      displayName: 'ExpiresAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isAnswered: {
-      displayName: 'IsAnswered';
+    isSolved: {
+      displayName: 'IsSolved';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    responseHash: {
-      displayName: 'ResponseHash';
+    issuedAt: {
+      displayName: 'IssuedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    solutionDigest: {
+      displayName: 'SolutionDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    targetFactorId: {
+      displayName: 'TargetFactorId';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -86,12 +110,10 @@ export namespace issueVerificationChallenge {
   };
 
   /**
-   * Issue a cryptographic challenge to prove control of an identity factor before binding.
+   * Issue a cryptographic challenge to a believer to prove control over a bound identity factor.
    */
   export interface Params {
-    readonly challengeExpiry: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly challengeIssuedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly challengeNonce: ActionParam.PrimitiveType<'string'>;
 
@@ -103,11 +125,21 @@ export namespace issueVerificationChallenge {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly expiresAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isAnswered?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isSolved?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly responseHash?: ActionParam.PrimitiveType<'string'> | null;
+    readonly issuedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly solutionDigest?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly targetFactorId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace issueVerificationChallenge {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Issue a cryptographic challenge to prove control of an identity factor before binding.
+     * Issue a cryptographic challenge to a believer to prove control over a bound identity factor.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: issueVerificationChallenge.Params,
@@ -132,29 +164,33 @@ export namespace issueVerificationChallenge {
 }
 
 /**
- * Issue a cryptographic challenge to prove control of an identity factor before binding.
+ * Issue a cryptographic challenge to a believer to prove control over a bound identity factor.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} challengeExpiry
- * @param {ActionParam.PrimitiveType<"timestamp">} challengeIssuedAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} challengeNonce
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} [expiresAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isAnswered]
- * @param {ActionParam.PrimitiveType<"string">} [responseHash]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isSolved]
+ * @param {ActionParam.PrimitiveType<"timestamp">} issuedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [solutionDigest]
+ * @param {ActionParam.PrimitiveType<"string">} targetFactorId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface issueVerificationChallenge extends ActionDefinition<issueVerificationChallenge.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'issueVerificationChallenge';
-    description: 'Issue a cryptographic challenge to prove control of an identity factor before binding.';
+    description: 'Issue a cryptographic challenge to a believer to prove control over a bound identity factor.';
     displayName: 'Issue Verification Challenge';
     modifiedEntities: {
       VerificationChallenge: {

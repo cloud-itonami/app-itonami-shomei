@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { IdentityFactor } from './IdentityFactor.js';
 import type { PersonhoodCredential } from './PersonhoodCredential.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,21 +21,26 @@ import type {
 export namespace BelieverIdentity {
   export type PropertyKeys =
     | 'assuranceLevel'
-    | 'bindingTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'didIdentifier'
+    | 'did'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'factorCount'
     | 'governanceStatus'
-    | 'lastVerifiedAt'
-    | 'personhoodSignal'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedFactorCount';
 
   export interface Links {
     readonly boundFactors: IdentityFactor.ObjectSet;
-    readonly issuedCredentials: PersonhoodCredential.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly credentials: PersonhoodCredential.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
@@ -46,9 +53,9 @@ export namespace BelieverIdentity {
     /**
      *   property status: active
      *
-     *   display name: 'BindingTimestamp'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bindingTimestamp: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,9 +65,9 @@ export namespace BelieverIdentity {
     /**
      *   property status: active
      *
-     *   display name: 'DidIdentifier'
+     *   display name: 'Did'
      */
-    readonly didIdentifier: $PropType['string'] | undefined;
+    readonly did: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +89,33 @@ export namespace BelieverIdentity {
     /**
      *   property status: active
      *
+     *   display name: 'FactorCount'
+     */
+    readonly factorCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastVerifiedAt'
+     *   display name: 'IsActive'
      */
-    readonly lastVerifiedAt: $PropType['timestamp'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PersonhoodSignal'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly personhoodSignal: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,6 +128,12 @@ export namespace BelieverIdentity {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedFactorCount'
+     */
+    readonly verifiedFactorCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +164,7 @@ export interface BelieverIdentity extends $ObjectTypeDefinition {
     strictProps: BelieverIdentity.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BelieverIdentity';
-    description: 'A self-sovereign identity record bound to a single DID, aggregating all verified identity factors for one person.';
+    description: 'A self-sovereign identity record anchored to a DID, aggregating all bound factors and computing an identity assurance level.';
     displayName: 'Believer Identity';
     icon: {
       type: 'blueprint';
@@ -148,14 +173,16 @@ export interface BelieverIdentity extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       boundFactors: $ObjectMetadata.Link<IdentityFactor, true>;
-      issuedCredentials: $ObjectMetadata.Link<PersonhoodCredential, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      credentials: $ObjectMetadata.Link<PersonhoodCredential, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -170,9 +197,9 @@ export interface BelieverIdentity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BindingTimestamp'
+       *   display name: 'CanonicalTargetId'
        */
-      bindingTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,9 +209,9 @@ export interface BelieverIdentity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DidIdentifier'
+       *   display name: 'Did'
        */
-      didIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      did: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +233,33 @@ export interface BelieverIdentity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FactorCount'
+       */
+      factorCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastVerifiedAt'
+       *   display name: 'IsActive'
        */
-      lastVerifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PersonhoodSignal'
+       *   display name: 'OntologyVerificationState'
        */
-      personhoodSignal: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,6 +272,12 @@ export interface BelieverIdentity extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedFactorCount'
+       */
+      verifiedFactorCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.BelieverIdentity';
     status: 'ACTIVE';

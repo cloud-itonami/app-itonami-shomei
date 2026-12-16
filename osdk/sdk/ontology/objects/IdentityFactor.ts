@@ -2,9 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { BelieverIdentity } from './BelieverIdentity.js';
+import type { SocialBinding } from './SocialBinding.js';
 import type { VerificationChallenge } from './VerificationChallenge.js';
 import type { BindingRevocation } from './BindingRevocation.js';
-import type { SocialBinding } from './SocialBinding.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -21,23 +21,27 @@ import type {
 export namespace IdentityFactor {
   export type PropertyKeys =
     | 'boundAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'factorClass'
+    | 'factorType'
     | 'governanceStatus'
-    | 'isSelfSovereign'
+    | 'isVerified'
+    | 'ontologyVerificationState'
     | 'proofMethod'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'verificationStatus';
+    | 'verificationDigest';
 
   export interface Links {
-    readonly parentIdentity: $SingleLinkAccessor<BelieverIdentity>;
-    readonly pendingChallenges: VerificationChallenge.ObjectSet;
+    readonly challenges: VerificationChallenge.ObjectSet;
+    readonly owningIdentity: $SingleLinkAccessor<BelieverIdentity>;
+    readonly revocations: BindingRevocation.ObjectSet;
     readonly socialBindings: SocialBinding.ObjectSet;
-    readonly sourceRevocation: $SingleLinkAccessor<BindingRevocation>;
   }
 
   export interface Props {
@@ -47,6 +51,12 @@ export namespace IdentityFactor {
      *   display name: 'BoundAt'
      */
     readonly boundAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +90,39 @@ export namespace IdentityFactor {
     /**
      *   property status: active
      *
+     *   display name: 'FactorType'
+     */
+    readonly factorType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsSelfSovereign'
+     *   display name: 'IsVerified'
      */
-    readonly isSelfSovereign: $PropType['boolean'] | undefined;
+    readonly isVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ProofMethod'
      */
     readonly proofMethod: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,9 +138,9 @@ export namespace IdentityFactor {
     /**
      *   property status: active
      *
-     *   display name: 'VerificationStatus'
+     *   display name: 'VerificationDigest'
      */
-    readonly verificationStatus: $PropType['string'] | undefined;
+    readonly verificationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -143,7 +171,7 @@ export interface IdentityFactor extends $ObjectTypeDefinition {
     strictProps: IdentityFactor.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IdentityFactor';
-    description: "A single verifiable identity factor (crypto wallet, SNS account, passkey, etc.) that can be bound to a believer's DID.";
+    description: 'A single verifiable identity factor (crypto wallet or social account) that can be bound to a believer identity.';
     displayName: 'Identity Factor';
     icon: {
       type: 'blueprint';
@@ -152,16 +180,16 @@ export interface IdentityFactor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentIdentity: $ObjectMetadata.Link<BelieverIdentity, false>;
-      pendingChallenges: $ObjectMetadata.Link<VerificationChallenge, true>;
+      challenges: $ObjectMetadata.Link<VerificationChallenge, true>;
+      owningIdentity: $ObjectMetadata.Link<BelieverIdentity, false>;
+      revocations: $ObjectMetadata.Link<BindingRevocation, true>;
       socialBindings: $ObjectMetadata.Link<SocialBinding, true>;
-      sourceRevocation: $ObjectMetadata.Link<BindingRevocation, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -173,6 +201,12 @@ export interface IdentityFactor extends $ObjectTypeDefinition {
        *   display name: 'BoundAt'
        */
       boundAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +240,39 @@ export interface IdentityFactor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FactorType'
+       */
+      factorType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsSelfSovereign'
+       *   display name: 'IsVerified'
        */
-      isSelfSovereign: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ProofMethod'
        */
       proofMethod: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,9 +288,9 @@ export interface IdentityFactor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VerificationStatus'
+       *   display name: 'VerificationDigest'
        */
-      verificationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      verificationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.IdentityFactor';
     status: 'ACTIVE';

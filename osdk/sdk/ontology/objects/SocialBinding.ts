@@ -17,15 +17,19 @@ import type {
 
 export namespace SocialBinding {
   export type PropertyKeys =
-    | 'bindingProofType'
+    | 'boundAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isVerified'
-    | 'platformName'
-    | 'platformSubject'
+    | 'ontologyVerificationState'
+    | 'platform'
+    | 'platformUserId'
+    | 'proofType'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -37,9 +41,15 @@ export namespace SocialBinding {
     /**
      *   property status: active
      *
-     *   display name: 'BindingProofType'
+     *   display name: 'BoundAt'
      */
-    readonly bindingProofType: $PropType['string'] | undefined;
+    readonly boundAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +89,33 @@ export namespace SocialBinding {
     /**
      *   property status: active
      *
-     *   display name: 'PlatformName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly platformName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PlatformSubject'
+     *   display name: 'Platform'
      */
-    readonly platformSubject: $PropType['string'] | undefined;
+    readonly platform: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PlatformUserId'
+     */
+    readonly platformUserId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProofType'
+     */
+    readonly proofType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface SocialBinding extends $ObjectTypeDefinition {
     strictProps: SocialBinding.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SocialBinding';
-    description: "A binding record linking an external social platform account (X, GitHub, Google, Apple) to a believer's identity.";
+    description: 'A record linking a social platform account (X, GitHub, Google, Apple) to a believer identity via cryptographic proof.';
     displayName: 'Social Binding';
     icon: {
       type: 'blueprint';
@@ -139,10 +167,10 @@ export interface SocialBinding extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       parentFactor: $ObjectMetadata.Link<IdentityFactor, false>;
@@ -154,9 +182,15 @@ export interface SocialBinding extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BindingProofType'
+       *   display name: 'BoundAt'
        */
-      bindingProofType: $PropertyDef<'string', 'nullable', 'single'>;
+      boundAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +230,33 @@ export interface SocialBinding extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PlatformName'
+       *   display name: 'OntologyVerificationState'
        */
-      platformName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PlatformSubject'
+       *   display name: 'Platform'
        */
-      platformSubject: $PropertyDef<'string', 'nullable', 'single'>;
+      platform: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PlatformUserId'
+       */
+      platformUserId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProofType'
+       */
+      proofType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

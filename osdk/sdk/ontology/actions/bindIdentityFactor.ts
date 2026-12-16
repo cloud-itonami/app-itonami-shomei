@@ -17,6 +17,12 @@ export namespace bindIdentityFactor {
       nullable: true;
       type: 'timestamp';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,22 +53,40 @@ export namespace bindIdentityFactor {
       nullable: false;
       type: 'string';
     };
+    factorType: {
+      displayName: 'FactorType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isSelfSovereign: {
-      displayName: 'IsSelfSovereign';
+    isVerified: {
+      displayName: 'IsVerified';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     proofMethod: {
       displayName: 'ProofMethod';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -77,8 +101,8 @@ export namespace bindIdentityFactor {
       nullable: false;
       type: 'string';
     };
-    verificationStatus: {
-      displayName: 'VerificationStatus';
+    verificationDigest: {
+      displayName: 'VerificationDigest';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,10 +110,12 @@ export namespace bindIdentityFactor {
   };
 
   /**
-   * Bind a new identity factor to a believer's DID after successful challenge verification.
+   * Bind a new cryptographic or social identity factor to a believer identity, initiating verification.
    */
   export interface Params {
     readonly boundAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,23 +127,29 @@ export namespace bindIdentityFactor {
 
     readonly factorClass: ActionParam.PrimitiveType<'string'>;
 
+    readonly factorType: ActionParam.PrimitiveType<'string'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isSelfSovereign: ActionParam.PrimitiveType<'boolean'>;
+    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly proofMethod: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly verificationStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly verificationDigest?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Bind a new identity factor to a believer's DID after successful challenge verification.
+     * Bind a new cryptographic or social identity factor to a believer identity, initiating verification.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: bindIdentityFactor.Params,
@@ -132,29 +164,33 @@ export namespace bindIdentityFactor {
 }
 
 /**
- * Bind a new identity factor to a believer's DID after successful challenge verification.
+ * Bind a new cryptographic or social identity factor to a believer identity, initiating verification.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"timestamp">} [boundAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} factorClass
+ * @param {ActionParam.PrimitiveType<"string">} factorType
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isSelfSovereign
+ * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} proofMethod
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} [verificationStatus]
+ * @param {ActionParam.PrimitiveType<"string">} [verificationDigest]
  */
 export interface bindIdentityFactor extends ActionDefinition<bindIdentityFactor.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'bindIdentityFactor';
-    description: "Bind a new identity factor to a believer's DID after successful challenge verification.";
+    description: 'Bind a new cryptographic or social identity factor to a believer identity, initiating verification.';
     displayName: 'Bind Identity Factor';
     modifiedEntities: {
       IdentityFactor: {

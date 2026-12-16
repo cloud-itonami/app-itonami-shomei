@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace revokeFactorBinding {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,20 +47,32 @@ export namespace revokeFactorBinding {
       nullable: false;
       type: 'string';
     };
-    propagatedToCredentials: {
-      displayName: 'PropagatedToCredentials';
+    isFinalized: {
+      displayName: 'IsFinalized';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    revocationReason: {
-      displayName: 'RevocationReason';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    revocationSignature: {
-      displayName: 'RevocationSignature';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revocationDigest: {
+      displayName: 'RevocationDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revocationReason: {
+      displayName: 'RevocationReason';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -64,6 +82,12 @@ export namespace revokeFactorBinding {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    revokedFactorId: {
+      displayName: 'RevokedFactorId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +104,11 @@ export namespace revokeFactorBinding {
   };
 
   /**
-   * Revoke a previously bound identity factor, invalidating dependent credentials.
+   * Revoke a previously bound identity factor, creating an immutable revocation record.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,13 +119,19 @@ export namespace revokeFactorBinding {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly propagatedToCredentials?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isFinalized?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly revocationDigest?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly revocationReason: ActionParam.PrimitiveType<'string'>;
 
-    readonly revocationSignature: ActionParam.PrimitiveType<'string'>;
-
     readonly revokedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly revokedFactorId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace revokeFactorBinding {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Revoke a previously bound identity factor, invalidating dependent credentials.
+     * Revoke a previously bound identity factor, creating an immutable revocation record.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: revokeFactorBinding.Params,
@@ -124,28 +156,32 @@ export namespace revokeFactorBinding {
 }
 
 /**
- * Revoke a previously bound identity factor, invalidating dependent credentials.
+ * Revoke a previously bound identity factor, creating an immutable revocation record.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [propagatedToCredentials]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isFinalized]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [revocationDigest]
  * @param {ActionParam.PrimitiveType<"string">} revocationReason
- * @param {ActionParam.PrimitiveType<"string">} revocationSignature
  * @param {ActionParam.PrimitiveType<"timestamp">} revokedAt
+ * @param {ActionParam.PrimitiveType<"string">} revokedFactorId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface revokeFactorBinding extends ActionDefinition<revokeFactorBinding.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'revokeFactorBinding';
-    description: 'Revoke a previously bound identity factor, invalidating dependent credentials.';
+    description: 'Revoke a previously bound identity factor, creating an immutable revocation record.';
     displayName: 'Revoke Factor Binding';
     modifiedEntities: {
       BindingRevocation: {

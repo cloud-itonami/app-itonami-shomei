@@ -2,7 +2,7 @@
   "actionTypes": {
     "bind-identity-factor": {
       "apiName": "bind-identity-factor",
-      "description": "Bind a new identity factor to a believer's DID after successful challenge verification.",
+      "description": "Bind a new cryptographic or social identity factor to a believer identity, initiating verification.",
       "displayName": "Bind Identity Factor",
       "operations": [
         {
@@ -17,6 +17,15 @@
           },
           "description": "",
           "displayName": "BoundAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -83,6 +92,15 @@
           "required": true,
           "typeClasses": []
         },
+        "factorType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FactorType",
+          "required": true,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -118,13 +136,22 @@
             }
           }
         },
-        "isSelfSovereign": {
+        "isVerified": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsSelfSovereign",
-          "required": true,
+          "displayName": "IsVerified",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "proofMethod": {
@@ -134,6 +161,15 @@
           "description": "",
           "displayName": "ProofMethod",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -154,12 +190,12 @@
           "required": true,
           "typeClasses": []
         },
-        "verificationStatus": {
+        "verificationDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "VerificationStatus",
+          "displayName": "VerificationDigest",
           "required": false,
           "typeClasses": []
         }
@@ -169,7 +205,7 @@
     },
     "issue-verification-challenge": {
       "apiName": "issue-verification-challenge",
-      "description": "Issue a cryptographic challenge to prove control of an identity factor before binding.",
+      "description": "Issue a cryptographic challenge to a believer to prove control over a bound identity factor.",
       "displayName": "Issue Verification Challenge",
       "operations": [
         {
@@ -178,22 +214,13 @@
         }
       ],
       "parameters": {
-        "challengeExpiry": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ChallengeExpiry",
-          "required": true,
-          "typeClasses": []
-        },
-        "challengeIssuedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ChallengeIssuedAt",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "challengeNonce": {
@@ -259,6 +286,15 @@
             }
           }
         },
+        "expiresAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ExpiresAt",
+          "required": false,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -294,22 +330,58 @@
             }
           }
         },
-        "isAnswered": {
+        "isSolved": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsAnswered",
+          "displayName": "IsSolved",
           "required": false,
           "typeClasses": []
         },
-        "responseHash": {
+        "issuedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "IssuedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ResponseHash",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "solutionDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SolutionDigest",
+          "required": false,
+          "typeClasses": []
+        },
+        "targetFactorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TargetFactorId",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -336,7 +408,7 @@
     },
     "mint-personhood-credential": {
       "apiName": "mint-personhood-credential",
-      "description": "Issue a W3C Verifiable Credential for proof-of-personhood based on aggregated verified factors.",
+      "description": "Mint a W3C Verifiable Credential for proof-of-personhood when sufficient factors are verified.",
       "displayName": "Mint Personhood Credential",
       "operations": [
         {
@@ -345,6 +417,24 @@
         }
       ],
       "parameters": {
+        "assuranceLevelAtMint": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "AssuranceLevelAtMint",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -354,21 +444,12 @@
           "required": true,
           "typeClasses": []
         },
-        "credentialIssuer": {
+        "credentialSubjectDid": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CredentialIssuer",
-          "required": true,
-          "typeClasses": []
-        },
-        "credentialSubject": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CredentialSubject",
+          "displayName": "CredentialSubjectDid",
           "required": true,
           "typeClasses": []
         },
@@ -426,15 +507,6 @@
           "required": false,
           "typeClasses": []
         },
-        "factorCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "FactorCount",
-          "required": false,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -470,13 +542,40 @@
             }
           }
         },
-        "issuedAt": {
+        "isRevoked": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsRevoked",
+          "required": false,
+          "typeClasses": []
+        },
+        "mintedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "IssuedAt",
+          "displayName": "MintedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -496,6 +595,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "vcDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "VcDigest",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.mint-personhood-credential",
@@ -503,7 +611,7 @@
     },
     "record-social-binding": {
       "apiName": "record-social-binding",
-      "description": "Record a social platform account binding with its verification proof.",
+      "description": "Record a social platform account binding with its cryptographic proof to an identity factor.",
       "displayName": "Record Social Binding",
       "operations": [
         {
@@ -512,13 +620,22 @@
         }
       ],
       "parameters": {
-        "bindingProofType": {
+        "boundAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "BoundAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BindingProofType",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -619,22 +736,49 @@
           "required": false,
           "typeClasses": []
         },
-        "platformName": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PlatformName",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "platform": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Platform",
           "required": true,
           "typeClasses": []
         },
-        "platformSubject": {
+        "platformUserId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PlatformSubject",
+          "displayName": "PlatformUserId",
           "required": true,
+          "typeClasses": []
+        },
+        "proofType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ProofType",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -661,7 +805,7 @@
     },
     "revoke-factor-binding": {
       "apiName": "revoke-factor-binding",
-      "description": "Revoke a previously bound identity factor, invalidating dependent credentials.",
+      "description": "Revoke a previously bound identity factor, creating an immutable revocation record.",
       "displayName": "Revoke Factor Binding",
       "operations": [
         {
@@ -670,6 +814,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -759,12 +912,39 @@
             }
           }
         },
-        "propagatedToCredentials": {
+        "isFinalized": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "PropagatedToCredentials",
+          "displayName": "IsFinalized",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "revocationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RevocationDigest",
           "required": false,
           "typeClasses": []
         },
@@ -777,21 +957,21 @@
           "required": true,
           "typeClasses": []
         },
-        "revocationSignature": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RevocationSignature",
-          "required": true,
-          "typeClasses": []
-        },
         "revokedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "RevokedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "revokedFactorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RevokedFactorId",
           "required": true,
           "typeClasses": []
         },
@@ -820,117 +1000,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-shomei under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "BelieverIdentity": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -947,11 +1119,29 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "issuedCredentials",
+          "apiName": "credentials",
           "cardinality": "MANY",
-          "displayName": "issuedCredentials",
-          "linkTypeRid": "ri.BelieverIdentity.issues-credential.PersonhoodCredential",
+          "displayName": "credentials",
+          "linkTypeRid": "ri.BelieverIdentity.has-personhood-credential.PersonhoodCredential",
           "objectTypeApiName": "PersonhoodCredential",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.shomei-believer-identity-to-repository-anchor.BelieverIdentity",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.shomei-believer-identity-to-canonical-parent.BelieverIdentity",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -959,7 +1149,7 @@
         "aliases": [],
         "apiName": "BelieverIdentity",
         "datasources": [],
-        "description": "A self-sovereign identity record bound to a single DID, aggregating all verified identity factors for one person.",
+        "description": "A self-sovereign identity record anchored to a DID, aggregating all bound factors and computing an identity assurance level.",
         "displayName": "Believer Identity",
         "icon": {
           "color": "#2D72D2",
@@ -981,12 +1171,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "bindingTimestamp": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "BindingTimestamp",
-            "rid": "ri.BelieverIdentity.bindingTimestamp",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BelieverIdentity.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1005,12 +1195,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "didIdentifier": {
+          "did": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DidIdentifier",
-            "rid": "ri.BelieverIdentity.didIdentifier",
+            "displayName": "Did",
+            "rid": "ri.BelieverIdentity.did",
             "status": {
               "type": "active"
             },
@@ -1053,6 +1243,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "factorCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "FactorCount",
+            "rid": "ri.BelieverIdentity.factorCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1065,24 +1267,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastVerifiedAt": {
+          "isActive": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "LastVerifiedAt",
-            "rid": "ri.BelieverIdentity.lastVerifiedAt",
+            "displayName": "IsActive",
+            "rid": "ri.BelieverIdentity.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "personhoodSignal": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "PersonhoodSignal",
-            "rid": "ri.BelieverIdentity.personhoodSignal",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BelieverIdentity.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BelieverIdentity.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1112,6 +1326,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "verifiedFactorCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "VerifiedFactorCount",
+            "rid": "ri.BelieverIdentity.verifiedFactorCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.BelieverIdentity",
@@ -1123,7 +1349,7 @@
     "BindingRevocation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1132,10 +1358,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "revokedFactors",
-          "cardinality": "MANY",
-          "displayName": "revokedFactors",
-          "linkTypeRid": "ri.BindingRevocation.revokes-binding.IdentityFactor",
+          "apiName": "revokedFactor",
+          "cardinality": "ONE",
+          "displayName": "revokedFactor",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.IdentityFactor.has-binding-revocation.BindingRevocation",
           "objectTypeApiName": "IdentityFactor",
           "status": "ACTIVE"
         }
@@ -1144,7 +1371,7 @@
         "aliases": [],
         "apiName": "BindingRevocation",
         "datasources": [],
-        "description": "A record of a revoked identity factor binding, preserving the revocation event for audit and credential invalidation.",
+        "description": "A record of a revoked identity factor binding, preserving the revocation trail for audit.",
         "displayName": "Binding Revocation",
         "icon": {
           "color": "#2D72D2",
@@ -1154,6 +1381,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BindingRevocation.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1214,12 +1453,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "propagatedToCredentials": {
+          "isFinalized": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "PropagatedToCredentials",
-            "rid": "ri.BindingRevocation.propagatedToCredentials",
+            "displayName": "IsFinalized",
+            "rid": "ri.BindingRevocation.isFinalized",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BindingRevocation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BindingRevocation.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "revocationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RevocationDigest",
+            "rid": "ri.BindingRevocation.revocationDigest",
             "status": {
               "type": "active"
             },
@@ -1238,24 +1513,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "revocationSignature": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "RevocationSignature",
-            "rid": "ri.BindingRevocation.revocationSignature",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "revokedAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "RevokedAt",
             "rid": "ri.BindingRevocation.revokedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "revokedFactorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RevokedFactorId",
+            "rid": "ri.BindingRevocation.revokedFactorId",
             "status": {
               "type": "active"
             },
@@ -1296,7 +1571,7 @@
     "IdentityFactor": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1305,37 +1580,36 @@
       },
       "linkTypes": [
         {
-          "apiName": "parentIdentity",
+          "apiName": "owningIdentity",
           "cardinality": "ONE",
-          "displayName": "parentIdentity",
+          "displayName": "owningIdentity",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.BelieverIdentity.has-identity-factor.IdentityFactor",
           "objectTypeApiName": "BelieverIdentity",
           "status": "ACTIVE"
         },
         {
-          "apiName": "pendingChallenges",
+          "apiName": "socialBindings",
           "cardinality": "MANY",
-          "displayName": "pendingChallenges",
-          "linkTypeRid": "ri.IdentityFactor.requires-challenge.VerificationChallenge",
+          "displayName": "socialBindings",
+          "linkTypeRid": "ri.IdentityFactor.has-social-binding.SocialBinding",
+          "objectTypeApiName": "SocialBinding",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "challenges",
+          "cardinality": "MANY",
+          "displayName": "challenges",
+          "linkTypeRid": "ri.IdentityFactor.has-verification-challenge.VerificationChallenge",
           "objectTypeApiName": "VerificationChallenge",
           "status": "ACTIVE"
         },
         {
-          "apiName": "sourceRevocation",
-          "cardinality": "ONE",
-          "displayName": "sourceRevocation",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.BindingRevocation.revokes-binding.IdentityFactor",
-          "objectTypeApiName": "BindingRevocation",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "socialBindings",
+          "apiName": "revocations",
           "cardinality": "MANY",
-          "displayName": "socialBindings",
-          "linkTypeRid": "ri.IdentityFactor.contains-social-binding.SocialBinding",
-          "objectTypeApiName": "SocialBinding",
+          "displayName": "revocations",
+          "linkTypeRid": "ri.IdentityFactor.has-binding-revocation.BindingRevocation",
+          "objectTypeApiName": "BindingRevocation",
           "status": "ACTIVE"
         }
       ],
@@ -1343,7 +1617,7 @@
         "aliases": [],
         "apiName": "IdentityFactor",
         "datasources": [],
-        "description": "A single verifiable identity factor (crypto wallet, SNS account, passkey, etc.) that can be bound to a believer's DID.",
+        "description": "A single verifiable identity factor (crypto wallet or social account) that can be bound to a believer identity.",
         "displayName": "Identity Factor",
         "icon": {
           "color": "#2D72D2",
@@ -1359,6 +1633,18 @@
             },
             "displayName": "BoundAt",
             "rid": "ri.IdentityFactor.boundAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IdentityFactor.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1425,6 +1711,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "factorType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FactorType",
+            "rid": "ri.IdentityFactor.factorType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1437,12 +1735,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSelfSovereign": {
+          "isVerified": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsSelfSovereign",
-            "rid": "ri.IdentityFactor.isSelfSovereign",
+            "displayName": "IsVerified",
+            "rid": "ri.IdentityFactor.isVerified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IdentityFactor.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1455,6 +1765,18 @@
             },
             "displayName": "ProofMethod",
             "rid": "ri.IdentityFactor.proofMethod",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IdentityFactor.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1485,12 +1807,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "verificationStatus": {
+          "verificationDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "VerificationStatus",
-            "rid": "ri.IdentityFactor.verificationStatus",
+            "displayName": "VerificationDigest",
+            "rid": "ri.IdentityFactor.verificationDigest",
             "status": {
               "type": "active"
             },
@@ -1507,7 +1829,7 @@
     "PersonhoodCredential": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1516,11 +1838,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "issuingIdentity",
+          "apiName": "subjectIdentity",
           "cardinality": "ONE",
-          "displayName": "issuingIdentity",
+          "displayName": "subjectIdentity",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.BelieverIdentity.issues-credential.PersonhoodCredential",
+          "linkTypeRid": "ri.BelieverIdentity.has-personhood-credential.PersonhoodCredential",
           "objectTypeApiName": "BelieverIdentity",
           "status": "ACTIVE"
         }
@@ -1529,7 +1851,7 @@
         "aliases": [],
         "apiName": "PersonhoodCredential",
         "datasources": [],
-        "description": "A W3C Verifiable Credential asserting proof-of-personhood derived from aggregated identity factors.",
+        "description": "A W3C Verifiable Credential asserting proof-of-personhood, minted when sufficient identity factors are verified.",
         "displayName": "Personhood Credential",
         "icon": {
           "color": "#2D72D2",
@@ -1539,6 +1861,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "assuranceLevelAtMint": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AssuranceLevelAtMint",
+            "rid": "ri.PersonhoodCredential.assuranceLevelAtMint",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PersonhoodCredential.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1551,24 +1897,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "credentialIssuer": {
+          "credentialSubjectDid": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CredentialIssuer",
-            "rid": "ri.PersonhoodCredential.credentialIssuer",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "credentialSubject": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CredentialSubject",
-            "rid": "ri.PersonhoodCredential.credentialSubject",
+            "displayName": "CredentialSubjectDid",
+            "rid": "ri.PersonhoodCredential.credentialSubjectDid",
             "status": {
               "type": "active"
             },
@@ -1623,18 +1957,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "factorCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "FactorCount",
-            "rid": "ri.PersonhoodCredential.factorCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1647,12 +1969,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "issuedAt": {
+          "isRevoked": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsRevoked",
+            "rid": "ri.PersonhoodCredential.isRevoked",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "mintedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "IssuedAt",
-            "rid": "ri.PersonhoodCredential.issuedAt",
+            "displayName": "MintedAt",
+            "rid": "ri.PersonhoodCredential.mintedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PersonhoodCredential.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PersonhoodCredential.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1682,6 +2040,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "vcDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "VcDigest",
+            "rid": "ri.PersonhoodCredential.vcDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.PersonhoodCredential",
@@ -1693,7 +2063,7 @@
     "SocialBinding": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1706,7 +2076,7 @@
           "cardinality": "ONE",
           "displayName": "parentFactor",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.IdentityFactor.contains-social-binding.SocialBinding",
+          "linkTypeRid": "ri.IdentityFactor.has-social-binding.SocialBinding",
           "objectTypeApiName": "IdentityFactor",
           "status": "ACTIVE"
         }
@@ -1715,7 +2085,7 @@
         "aliases": [],
         "apiName": "SocialBinding",
         "datasources": [],
-        "description": "A binding record linking an external social platform account (X, GitHub, Google, Apple) to a believer's identity.",
+        "description": "A record linking a social platform account (X, GitHub, Google, Apple) to a believer identity via cryptographic proof.",
         "displayName": "Social Binding",
         "icon": {
           "color": "#2D72D2",
@@ -1725,12 +2095,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "bindingProofType": {
+          "boundAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "BoundAt",
+            "rid": "ri.SocialBinding.boundAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BindingProofType",
-            "rid": "ri.SocialBinding.bindingProofType",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SocialBinding.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1809,24 +2191,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "platformName": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PlatformName",
-            "rid": "ri.SocialBinding.platformName",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SocialBinding.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "platformSubject": {
+          "platform": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PlatformSubject",
-            "rid": "ri.SocialBinding.platformSubject",
+            "displayName": "Platform",
+            "rid": "ri.SocialBinding.platform",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "platformUserId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PlatformUserId",
+            "rid": "ri.SocialBinding.platformUserId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "proofType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ProofType",
+            "rid": "ri.SocialBinding.proofType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SocialBinding.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1867,7 +2285,7 @@
     "VerificationChallenge": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1880,7 +2298,7 @@
           "cardinality": "ONE",
           "displayName": "targetFactor",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.IdentityFactor.requires-challenge.VerificationChallenge",
+          "linkTypeRid": "ri.IdentityFactor.has-verification-challenge.VerificationChallenge",
           "objectTypeApiName": "IdentityFactor",
           "status": "ACTIVE"
         }
@@ -1889,7 +2307,7 @@
         "aliases": [],
         "apiName": "VerificationChallenge",
         "datasources": [],
-        "description": "A cryptographic challenge issued to prove possession or control of an identity factor before binding.",
+        "description": "A cryptographic challenge issued to a believer to prove control over an identity factor.",
         "displayName": "Verification Challenge",
         "icon": {
           "color": "#2D72D2",
@@ -1899,24 +2317,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "challengeExpiry": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ChallengeExpiry",
-            "rid": "ri.VerificationChallenge.challengeExpiry",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "challengeIssuedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ChallengeIssuedAt",
-            "rid": "ri.VerificationChallenge.challengeIssuedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.VerificationChallenge.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1983,6 +2389,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "expiresAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ExpiresAt",
+            "rid": "ri.VerificationChallenge.expiresAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1995,24 +2413,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isAnswered": {
+          "isSolved": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsAnswered",
-            "rid": "ri.VerificationChallenge.isAnswered",
+            "displayName": "IsSolved",
+            "rid": "ri.VerificationChallenge.isSolved",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "responseHash": {
+          "issuedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "IssuedAt",
+            "rid": "ri.VerificationChallenge.issuedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ResponseHash",
-            "rid": "ri.VerificationChallenge.responseHash",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.VerificationChallenge.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.VerificationChallenge.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "solutionDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SolutionDigest",
+            "rid": "ri.VerificationChallenge.solutionDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetFactorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetFactorId",
+            "rid": "ri.VerificationChallenge.targetFactorId",
             "status": {
               "type": "active"
             },
@@ -2049,54 +2515,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "shomeiBelieverIdentityGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "shomeiBelieverIdentityGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.shomei-believer-identity-to-repository-anchor.BelieverIdentity",
+          "objectTypeApiName": "BelieverIdentity",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "shomeiBelieverIdentityDomainItems",
+          "cardinality": "MANY",
+          "displayName": "shomeiBelieverIdentityDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.shomei-believer-identity-to-canonical-parent.BelieverIdentity",
+          "objectTypeApiName": "BelieverIdentity",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiShomei",
-    "description": "Self-sovereign identity binding ontology where believers aggregate verified identity factors to a single DID, producing Identity Assurance Levels and proof-of-personhood credentials.",
+    "description": "DID-centric self-sovereign identity ontology where believers bind cryptographic and social identity factors to a single decentralized identifier, aggregate verified bindings into assurance levels, and",
     "displayName": "Shomei Identity Binding Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-shomei-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
