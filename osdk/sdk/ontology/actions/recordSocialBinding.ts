@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordSocialBinding {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bindingProofType: {
-      displayName: 'BindingProofType';
+    boundAt: {
+      displayName: 'BoundAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -53,16 +59,34 @@ export namespace recordSocialBinding {
       nullable: true;
       type: 'boolean';
     };
-    platformName: {
-      displayName: 'PlatformName';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    platform: {
+      displayName: 'Platform';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    platformSubject: {
-      displayName: 'PlatformSubject';
+    platformUserId: {
+      displayName: 'PlatformUserId';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    proofType: {
+      displayName: 'ProofType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,10 +104,12 @@ export namespace recordSocialBinding {
   };
 
   /**
-   * Record a social platform account binding with its verification proof.
+   * Record a social platform account binding with its cryptographic proof to an identity factor.
    */
   export interface Params {
-    readonly bindingProofType: ActionParam.PrimitiveType<'string'>;
+    readonly boundAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,9 +123,15 @@ export namespace recordSocialBinding {
 
     readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly platformName: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly platformSubject: ActionParam.PrimitiveType<'string'>;
+    readonly platform: ActionParam.PrimitiveType<'string'>;
+
+    readonly platformUserId: ActionParam.PrimitiveType<'string'>;
+
+    readonly proofType: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace recordSocialBinding {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a social platform account binding with its verification proof.
+     * Record a social platform account binding with its cryptographic proof to an identity factor.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordSocialBinding.Params,
@@ -124,28 +156,32 @@ export namespace recordSocialBinding {
 }
 
 /**
- * Record a social platform account binding with its verification proof.
+ * Record a social platform account binding with its cryptographic proof to an identity factor.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} bindingProofType
+ * @param {ActionParam.PrimitiveType<"timestamp">} [boundAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"string">} platformName
- * @param {ActionParam.PrimitiveType<"string">} platformSubject
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} platform
+ * @param {ActionParam.PrimitiveType<"string">} platformUserId
+ * @param {ActionParam.PrimitiveType<"string">} proofType
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordSocialBinding extends ActionDefinition<recordSocialBinding.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordSocialBinding';
-    description: 'Record a social platform account binding with its verification proof.';
+    description: 'Record a social platform account binding with its cryptographic proof to an identity factor.';
     displayName: 'Record Social Binding';
     modifiedEntities: {
       SocialBinding: {

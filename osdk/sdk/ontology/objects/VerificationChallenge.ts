@@ -17,16 +17,20 @@ import type {
 
 export namespace VerificationChallenge {
   export type PropertyKeys =
-    | 'challengeExpiry'
-    | 'challengeIssuedAt'
+    | 'canonicalTargetId'
     | 'challengeNonce'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'expiresAt'
     | 'governanceStatus'
-    | 'isAnswered'
-    | 'responseHash'
+    | 'isSolved'
+    | 'issuedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'solutionDigest'
+    | 'targetFactorId'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -38,15 +42,9 @@ export namespace VerificationChallenge {
     /**
      *   property status: active
      *
-     *   display name: 'ChallengeExpiry'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly challengeExpiry: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ChallengeIssuedAt'
-     */
-    readonly challengeIssuedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +78,51 @@ export namespace VerificationChallenge {
     /**
      *   property status: active
      *
+     *   display name: 'ExpiresAt'
+     */
+    readonly expiresAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsAnswered'
+     *   display name: 'IsSolved'
      */
-    readonly isAnswered: $PropType['boolean'] | undefined;
+    readonly isSolved: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResponseHash'
+     *   display name: 'IssuedAt'
      */
-    readonly responseHash: $PropType['string'] | undefined;
+    readonly issuedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SolutionDigest'
+     */
+    readonly solutionDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetFactorId'
+     */
+    readonly targetFactorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface VerificationChallenge extends $ObjectTypeDefinition {
     strictProps: VerificationChallenge.StrictProps;
     requiredProps: 'entityId';
     apiName: 'VerificationChallenge';
-    description: 'A cryptographic challenge issued to prove possession or control of an identity factor before binding.';
+    description: 'A cryptographic challenge issued to a believer to prove control over an identity factor.';
     displayName: 'Verification Challenge';
     icon: {
       type: 'blueprint';
@@ -146,10 +174,10 @@ export interface VerificationChallenge extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       targetFactor: $ObjectMetadata.Link<IdentityFactor, false>;
@@ -161,15 +189,9 @@ export interface VerificationChallenge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ChallengeExpiry'
+       *   display name: 'CanonicalTargetId'
        */
-      challengeExpiry: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ChallengeIssuedAt'
-       */
-      challengeIssuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +225,51 @@ export interface VerificationChallenge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ExpiresAt'
+       */
+      expiresAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsAnswered'
+       *   display name: 'IsSolved'
        */
-      isAnswered: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isSolved: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResponseHash'
+       *   display name: 'IssuedAt'
        */
-      responseHash: $PropertyDef<'string', 'nullable', 'single'>;
+      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SolutionDigest'
+       */
+      solutionDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetFactorId'
+       */
+      targetFactorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

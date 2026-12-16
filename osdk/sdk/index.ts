@@ -13,7 +13,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   BelieverIdentity,
   BindingRevocation,
+  RepositoryAnchor,
   IdentityFactor,
+  SekaiShushuDomain,
   PersonhoodCredential,
   SocialBinding,
   VerificationChallenge,

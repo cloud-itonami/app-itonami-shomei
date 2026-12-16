@@ -17,24 +17,40 @@ import type {
 
 export namespace PersonhoodCredential {
   export type PropertyKeys =
+    | 'assuranceLevelAtMint'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'credentialIssuer'
-    | 'credentialSubject'
+    | 'credentialSubjectDid'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'expiresAt'
-    | 'factorCount'
     | 'governanceStatus'
-    | 'issuedAt'
+    | 'isRevoked'
+    | 'mintedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'vcDigest';
 
   export interface Links {
-    readonly issuingIdentity: $SingleLinkAccessor<BelieverIdentity>;
+    readonly subjectIdentity: $SingleLinkAccessor<BelieverIdentity>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AssuranceLevelAtMint'
+     */
+    readonly assuranceLevelAtMint: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,15 +60,9 @@ export namespace PersonhoodCredential {
     /**
      *   property status: active
      *
-     *   display name: 'CredentialIssuer'
+     *   display name: 'CredentialSubjectDid'
      */
-    readonly credentialIssuer: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CredentialSubject'
-     */
-    readonly credentialSubject: $PropType['string'] | undefined;
+    readonly credentialSubjectDid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +90,33 @@ export namespace PersonhoodCredential {
     /**
      *   property status: active
      *
-     *   display name: 'FactorCount'
-     */
-    readonly factorCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IssuedAt'
+     *   display name: 'IsRevoked'
      */
-    readonly issuedAt: $PropType['timestamp'] | undefined;
+    readonly isRevoked: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MintedAt'
+     */
+    readonly mintedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +129,12 @@ export namespace PersonhoodCredential {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VcDigest'
+     */
+    readonly vcDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +165,7 @@ export interface PersonhoodCredential extends $ObjectTypeDefinition {
     strictProps: PersonhoodCredential.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PersonhoodCredential';
-    description: 'A W3C Verifiable Credential asserting proof-of-personhood derived from aggregated identity factors.';
+    description: 'A W3C Verifiable Credential asserting proof-of-personhood, minted when sufficient identity factors are verified.';
     displayName: 'Personhood Credential';
     icon: {
       type: 'blueprint';
@@ -146,18 +174,30 @@ export interface PersonhoodCredential extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      issuingIdentity: $ObjectMetadata.Link<BelieverIdentity, false>;
+      subjectIdentity: $ObjectMetadata.Link<BelieverIdentity, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AssuranceLevelAtMint'
+       */
+      assuranceLevelAtMint: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,15 +207,9 @@ export interface PersonhoodCredential extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CredentialIssuer'
+       *   display name: 'CredentialSubjectDid'
        */
-      credentialIssuer: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CredentialSubject'
-       */
-      credentialSubject: $PropertyDef<'string', 'nullable', 'single'>;
+      credentialSubjectDid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +237,33 @@ export interface PersonhoodCredential extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FactorCount'
-       */
-      factorCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IssuedAt'
+       *   display name: 'IsRevoked'
        */
-      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isRevoked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MintedAt'
+       */
+      mintedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +276,12 @@ export interface PersonhoodCredential extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VcDigest'
+       */
+      vcDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.PersonhoodCredential';
     status: 'ACTIVE';

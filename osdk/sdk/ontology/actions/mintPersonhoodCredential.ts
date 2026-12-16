@@ -11,20 +11,26 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace mintPersonhoodCredential {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    assuranceLevelAtMint: {
+      displayName: 'AssuranceLevelAtMint';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    credentialIssuer: {
-      displayName: 'CredentialIssuer';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    credentialSubject: {
-      displayName: 'CredentialSubject';
+    credentialSubjectDid: {
+      displayName: 'CredentialSubjectDid';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,23 +59,35 @@ export namespace mintPersonhoodCredential {
       nullable: true;
       type: 'timestamp';
     };
-    factorCount: {
-      displayName: 'FactorCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    issuedAt: {
-      displayName: 'IssuedAt';
+    isRevoked: {
+      displayName: 'IsRevoked';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    mintedAt: {
+      displayName: 'MintedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,17 +101,25 @@ export namespace mintPersonhoodCredential {
       nullable: false;
       type: 'string';
     };
+    vcDigest: {
+      displayName: 'VcDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
   };
 
   /**
-   * Issue a W3C Verifiable Credential for proof-of-personhood based on aggregated verified factors.
+   * Mint a W3C Verifiable Credential for proof-of-personhood when sufficient factors are verified.
    */
   export interface Params {
+    readonly assuranceLevelAtMint: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly credentialIssuer: ActionParam.PrimitiveType<'string'>;
-
-    readonly credentialSubject: ActionParam.PrimitiveType<'string'>;
+    readonly credentialSubjectDid: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,21 +129,27 @@ export namespace mintPersonhoodCredential {
 
     readonly expiresAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly factorCount?: ActionParam.PrimitiveType<'integer'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly issuedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly isRevoked?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly mintedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly vcDigest?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Issue a W3C Verifiable Credential for proof-of-personhood based on aggregated verified factors.
+     * Mint a W3C Verifiable Credential for proof-of-personhood when sufficient factors are verified.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: mintPersonhoodCredential.Params,
@@ -132,29 +164,33 @@ export namespace mintPersonhoodCredential {
 }
 
 /**
- * Issue a W3C Verifiable Credential for proof-of-personhood based on aggregated verified factors.
+ * Mint a W3C Verifiable Credential for proof-of-personhood when sufficient factors are verified.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} assuranceLevelAtMint
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} credentialIssuer
- * @param {ActionParam.PrimitiveType<"string">} credentialSubject
+ * @param {ActionParam.PrimitiveType<"string">} credentialSubjectDid
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"timestamp">} [expiresAt]
- * @param {ActionParam.PrimitiveType<"integer">} [factorCount]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} issuedAt
+ * @param {ActionParam.PrimitiveType<"boolean">} [isRevoked]
+ * @param {ActionParam.PrimitiveType<"timestamp">} mintedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} [vcDigest]
  */
 export interface mintPersonhoodCredential extends ActionDefinition<mintPersonhoodCredential.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'mintPersonhoodCredential';
-    description: 'Issue a W3C Verifiable Credential for proof-of-personhood based on aggregated verified factors.';
+    description: 'Mint a W3C Verifiable Credential for proof-of-personhood when sufficient factors are verified.';
     displayName: 'Mint Personhood Credential';
     modifiedEntities: {
       PersonhoodCredential: {

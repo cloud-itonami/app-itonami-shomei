@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.shomeiidentitybinding.ontology
+(ontology cloud.itonami.shomeibelieveridentity.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-shomei")
-  (:iri-base "https://itonami.cloud/ns/shomei-identity-binding#")
+  (:iri-base "https://itonami.cloud/ns/shomei-believer-identity#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :shomei-identity-binding/BelieverIdentity
+  (class :shomei-believer-identity/BelieverIdentity
     (:extends [:kotoba/Resource])
-    (:implements [:shomei-identity-binding/DomainGovernedArtifact])
-    (:primary-key :shomei-identity-binding/entityId)
-    (:required [:shomei-identity-binding/entityId :shomei-identity-binding/didIdentifier :shomei-identity-binding/assuranceLevel :shomei-identity-binding/personhoodSignal :shomei-identity-binding/bindingTimestamp :shomei-identity-binding/lastVerifiedAt])
-    (:invariant "A BelieverIdentity must have at least one verified factor to achieve assurance level above 'none', and all bound factors must resolve to the")
-    (:meaning "Aggregate root for a believer's self-sovereign identity, enforcing that all bound factors share a single DID and that assurance level is rec"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :shomei-believer-identity/entityId)
+    (:required [:shomei-believer-identity/entityId :shomei-believer-identity/did :shomei-believer-identity/assuranceLevel :shomei-believer-identity/factorCount :shomei-believer-identity/verifiedFactorCount :shomei-believer-identity/isActive])
+    (:invariant "assuranceLevel must be recomputed whenever a factor is bound, verified, or revoked; factorCount must equal the sum of all linked IdentityFac")
+    (:meaning "Aggregate root governing all identity factors, credentials, and revocations for a single DID."))
 
-  (class :shomei-identity-binding/IdentityFactor
+  (class :shomei-believer-identity/IdentityFactor
     (:extends [:kotoba/Resource])
-    (:implements [:shomei-identity-binding/DomainGovernedArtifact])
-    (:primary-key :shomei-identity-binding/entityId)
-    (:required [:shomei-identity-binding/entityId :shomei-identity-binding/factorClass :shomei-identity-binding/proofMethod :shomei-identity-binding/isSelfSovereign :shomei-identity-binding/verificationStatus :shomei-identity-binding/boundAt])
-    (:invariant "An IdentityFactor cannot transition from revoked back to verified; revocation is terminal and requires a new binding cycle.")
-    (:meaning "State machine governing the lifecycle of an IdentityFactor through pending, verified, and revoked states."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :shomei-believer-identity/entityId)
+    (:required [:shomei-believer-identity/entityId :shomei-believer-identity/factorClass :shomei-believer-identity/factorType :shomei-believer-identity/proofMethod :shomei-believer-identity/isVerified :shomei-believer-identity/verificationDigest :shomei-believer-identity/boundAt])
+    (:invariant "mint-personhood-credential action must fail if verifiedFactorCount is below the minimum threshold for the requested assurance level.")
+    (:meaning "Gate ensuring that no PersonhoodCredential can be minted unless the required number of factors are verified."))
 
-  (class :shomei-identity-binding/VerificationChallenge
+  (class :shomei-believer-identity/PersonhoodCredential
     (:extends [:kotoba/Resource])
-    (:implements [:shomei-identity-binding/DomainGovernedArtifact])
-    (:primary-key :shomei-identity-binding/entityId)
-    (:required [:shomei-identity-binding/entityId :shomei-identity-binding/challengeNonce :shomei-identity-binding/challengeExpiry :shomei-identity-binding/challengeIssuedAt :shomei-identity-binding/isAnswered :shomei-identity-binding/responseHash])
-    (:invariant "A VerificationChallenge must be answered within its challengeExpiry window or it becomes permanently invalid.")
-    (:meaning "Enforces temporal bounds on VerificationChallenge issuance, ensuring challenges expire and cannot be replayed."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :shomei-believer-identity/entityId)
+    (:required [:shomei-believer-identity/entityId :shomei-believer-identity/credentialSubjectDid :shomei-believer-identity/assuranceLevelAtMint :shomei-believer-identity/mintedAt :shomei-believer-identity/expiresAt :shomei-believer-identity/isRevoked :shomei-believer-identity/vcDigest])
+    (:invariant "isFinalized must be true before any subsequent bind-identity-factor action targeting the same factor is permitted.")
+    (:meaning "Ensures that once a BindingRevocation is finalized, the associated IdentityFactor cannot be re-bound."))
 
-  (class :shomei-identity-binding/BindingRevocation
+  (class :shomei-believer-identity/SocialBinding
     (:extends [:kotoba/Resource])
-    (:implements [:shomei-identity-binding/DomainGovernedArtifact])
-    (:primary-key :shomei-identity-binding/entityId)
-    (:required [:shomei-identity-binding/entityId :shomei-identity-binding/revocationReason :shomei-identity-binding/revokedAt :shomei-identity-binding/revocationSignature :shomei-identity-binding/propagatedToCredentials])
-    (:invariant "A PersonhoodCredential whose backing factor has been revoked must have propagatedToCredentials set to true within the same transaction.")
-    (:meaning "Ensures that when a BindingRevocation occurs, all dependent PersonhoodCredentials are marked invalid."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :shomei-believer-identity/entityId)
+    (:required [:shomei-believer-identity/entityId :shomei-believer-identity/platform :shomei-believer-identity/platformUserId :shomei-believer-identity/proofType :shomei-believer-identity/isVerified :shomei-believer-identity/boundAt])
+    (:invariant "isSolved must be false and the current timestamp must be before expiresAt for a VerificationChallenge to be considered valid.")
+    (:meaning "Enforces time-bounded verification challenges to prevent stale proofs."))
 
-  (class :shomei-identity-binding/PersonhoodCredential
+  (class :shomei-believer-identity/VerificationChallenge
     (:extends [:kotoba/Resource])
-    (:implements [:shomei-identity-binding/DomainGovernedArtifact])
-    (:primary-key :shomei-identity-binding/entityId)
-    (:required [:shomei-identity-binding/entityId :shomei-identity-binding/credentialSubject :shomei-identity-binding/credentialIssuer :shomei-identity-binding/issuedAt :shomei-identity-binding/expiresAt :shomei-identity-binding/factorCount])
-    (:invariant "A SocialBinding cannot have isVerified set to true unless bindingProofType is one of: oauth-sub, signed-gist, or dns-txt.")
-    (:meaning "Guards the SocialBinding objectType, requiring a valid proof type before a binding can be marked verified."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :shomei-believer-identity/entityId)
+    (:required [:shomei-believer-identity/entityId :shomei-believer-identity/challengeNonce :shomei-believer-identity/targetFactorId :shomei-believer-identity/issuedAt :shomei-believer-identity/expiresAt :shomei-believer-identity/isSolved :shomei-believer-identity/solutionDigest])
+    (:invariant "isVerified must be true and proofType must be a recognized proof method before a SocialBinding contributes to verifiedFactorCount.")
+    (:meaning "Guarantees that social bindings carry a valid cryptographic proof before being counted toward assurance."))
 
-  (class :shomei-identity-binding/SocialBinding
+  (class :shomei-believer-identity/BindingRevocation
     (:extends [:kotoba/Resource])
-    (:implements [:shomei-identity-binding/DomainGovernedArtifact])
-    (:primary-key :shomei-identity-binding/entityId)
-    (:required [:shomei-identity-binding/entityId :shomei-identity-binding/platformName :shomei-identity-binding/platformSubject :shomei-identity-binding/bindingProofType :shomei-identity-binding/isVerified])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :shomei-believer-identity/entityId)
+    (:required [:shomei-believer-identity/entityId :shomei-believer-identity/revokedFactorId :shomei-believer-identity/revocationReason :shomei-believer-identity/revokedAt :shomei-believer-identity/revocationDigest :shomei-believer-identity/isFinalized])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A binding record linking an external social platform account (X, GitHub, Google, Apple) to a believer's identity."))
+    (:meaning "A record of a revoked identity factor binding, preserving the revocation trail for audit."))
 
-  (relation :shomei-identity-binding/hasIdentityFactor
-    (:from :shomei-identity-binding/BelieverIdentity)
-    (:to :shomei-identity-binding/IdentityFactor)
-    (:foreign-key :shomei-identity-binding/entityId))
+  (relation :shomei-believer-identity/hasIdentityFactor
+    (:from :shomei-believer-identity/BelieverIdentity)
+    (:to :shomei-believer-identity/IdentityFactor)
+    (:foreign-key :shomei-believer-identity/entityId))
 
-  (relation :shomei-identity-binding/requiresChallenge
-    (:from :shomei-identity-binding/IdentityFactor)
-    (:to :shomei-identity-binding/VerificationChallenge)
-    (:foreign-key :shomei-identity-binding/entityId))
+  (relation :shomei-believer-identity/hasSocialBinding
+    (:from :shomei-believer-identity/IdentityFactor)
+    (:to :shomei-believer-identity/SocialBinding)
+    (:foreign-key :shomei-believer-identity/entityId))
 
-  (relation :shomei-identity-binding/revokesBinding
-    (:from :shomei-identity-binding/BindingRevocation)
-    (:to :shomei-identity-binding/IdentityFactor)
-    (:foreign-key :shomei-identity-binding/entityId))
+  (relation :shomei-believer-identity/hasVerificationChallenge
+    (:from :shomei-believer-identity/IdentityFactor)
+    (:to :shomei-believer-identity/VerificationChallenge)
+    (:foreign-key :shomei-believer-identity/entityId))
 
-  (relation :shomei-identity-binding/issuesCredential
-    (:from :shomei-identity-binding/BelieverIdentity)
-    (:to :shomei-identity-binding/PersonhoodCredential)
-    (:foreign-key :shomei-identity-binding/entityId))
+  (relation :shomei-believer-identity/hasPersonhoodCredential
+    (:from :shomei-believer-identity/BelieverIdentity)
+    (:to :shomei-believer-identity/PersonhoodCredential)
+    (:foreign-key :shomei-believer-identity/entityId))
 
-  (relation :shomei-identity-binding/containsSocialBinding
-    (:from :shomei-identity-binding/IdentityFactor)
-    (:to :shomei-identity-binding/SocialBinding)
-    (:foreign-key :shomei-identity-binding/entityId))
+  (relation :shomei-believer-identity/hasBindingRevocation
+    (:from :shomei-believer-identity/IdentityFactor)
+    (:to :shomei-believer-identity/BindingRevocation)
+    (:foreign-key :shomei-believer-identity/entityId))
 
-  (action :shomei-identity-binding/bind-identity-factor
-    (:target :shomei-identity-binding/IdentityFactor)
+  (cross-relation :shomei-believer-identity/shomeiBelieverIdentityToRepositoryAnchor
+    (:from :shomei-believer-identity/BelieverIdentity)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :shomei-believer-identity/repositoryAnchorId))
+
+  (cross-relation :shomei-believer-identity/shomeiBelieverIdentityToCanonicalParent
+    (:from :shomei-believer-identity/BelieverIdentity)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :shomei-believer-identity/canonicalTargetId))
+
+  (action :shomei-believer-identity/bind-identity-factor
+    (:target :shomei-believer-identity/IdentityFactor)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Bind a new identity factor to a believer's DID after successful challenge verification."))
+    (:meaning "Bind a new cryptographic or social identity factor to a believer identity, initiating verification."))
 
-  (action :shomei-identity-binding/issue-verification-challenge
-    (:target :shomei-identity-binding/VerificationChallenge)
+  (action :shomei-believer-identity/issue-verification-challenge
+    (:target :shomei-believer-identity/VerificationChallenge)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Issue a cryptographic challenge to prove control of an identity factor before binding."))
+    (:meaning "Issue a cryptographic challenge to a believer to prove control over a bound identity factor."))
 
-  (action :shomei-identity-binding/revoke-factor-binding
-    (:target :shomei-identity-binding/BindingRevocation)
+  (action :shomei-believer-identity/mint-personhood-credential
+    (:target :shomei-believer-identity/PersonhoodCredential)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Revoke a previously bound identity factor, invalidating dependent credentials."))
+    (:meaning "Mint a W3C Verifiable Credential for proof-of-personhood when sufficient factors are verified."))
 
-  (action :shomei-identity-binding/mint-personhood-credential
-    (:target :shomei-identity-binding/PersonhoodCredential)
+  (action :shomei-believer-identity/record-social-binding
+    (:target :shomei-believer-identity/SocialBinding)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Issue a W3C Verifiable Credential for proof-of-personhood based on aggregated verified factors."))
+    (:meaning "Record a social platform account binding with its cryptographic proof to an identity factor."))
 
-  (action :shomei-identity-binding/record-social-binding
-    (:target :shomei-identity-binding/SocialBinding)
+  (action :shomei-believer-identity/revoke-factor-binding
+    (:target :shomei-believer-identity/BindingRevocation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Record a social platform account binding with its verification proof."))
+    (:meaning "Revoke a previously bound identity factor, creating an immutable revocation record."))
 
 )

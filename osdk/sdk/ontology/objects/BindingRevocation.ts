@@ -17,23 +17,33 @@ import type {
 
 export namespace BindingRevocation {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'propagatedToCredentials'
+    | 'isFinalized'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'revocationDigest'
     | 'revocationReason'
-    | 'revocationSignature'
     | 'revokedAt'
+    | 'revokedFactorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly revokedFactors: IdentityFactor.ObjectSet;
+    readonly revokedFactor: $SingleLinkAccessor<IdentityFactor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,9 +77,27 @@ export namespace BindingRevocation {
     /**
      *   property status: active
      *
-     *   display name: 'PropagatedToCredentials'
+     *   display name: 'IsFinalized'
      */
-    readonly propagatedToCredentials: $PropType['boolean'] | undefined;
+    readonly isFinalized: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RevocationDigest'
+     */
+    readonly revocationDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +107,15 @@ export namespace BindingRevocation {
     /**
      *   property status: active
      *
-     *   display name: 'RevocationSignature'
-     */
-    readonly revocationSignature: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'RevokedAt'
      */
     readonly revokedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RevokedFactorId'
+     */
+    readonly revokedFactorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface BindingRevocation extends $ObjectTypeDefinition {
     strictProps: BindingRevocation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BindingRevocation';
-    description: 'A record of a revoked identity factor binding, preserving the revocation event for audit and credential invalidation.';
+    description: 'A record of a revoked identity factor binding, preserving the revocation trail for audit.';
     displayName: 'Binding Revocation';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,24 @@ export interface BindingRevocation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      revokedFactors: $ObjectMetadata.Link<IdentityFactor, true>;
+      revokedFactor: $ObjectMetadata.Link<IdentityFactor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,9 +218,27 @@ export interface BindingRevocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PropagatedToCredentials'
+       *   display name: 'IsFinalized'
        */
-      propagatedToCredentials: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isFinalized: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RevocationDigest'
+       */
+      revocationDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +248,15 @@ export interface BindingRevocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RevocationSignature'
-       */
-      revocationSignature: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'RevokedAt'
        */
       revokedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RevokedFactorId'
+       */
+      revokedFactorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

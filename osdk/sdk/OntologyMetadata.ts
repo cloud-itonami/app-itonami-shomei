@@ -1,5 +1,5 @@
 export type $ExpectedClientVersion = '2.96.0';
-export const $osdkMetadata = { extraUserAgent: '@itonami/shomei-identity-binding-osdk/1' };
+export const $osdkMetadata = { extraUserAgent: '@itonami/shomei-believer-identity-osdk/1' };
 
 export const $ontologyRid = 'ri.ontology.main.ontology.cloud-itonami-app-itonami-shomei-v1';
 /**

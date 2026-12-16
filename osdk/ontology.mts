@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-shomei under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,24 @@ export const objBelieverIdentity = defineObject({
   apiName: "BelieverIdentity",
   displayName: "Believer Identity",
   pluralDisplayName: "Believer Identitys",
-  description: "A self-sovereign identity record bound to a single DID, aggregating all verified identity factors for one person.",
+  description: "A self-sovereign identity record anchored to a DID, aggregating all bound factors and computing an identity assurance level.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    didIdentifier: str(),
+    did: str(),
     assuranceLevel: str(),
-    personhoodSignal: bool(),
-    bindingTimestamp: ts(),
-    lastVerifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    factorCount: int(),
+    verifiedFactorCount: int(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,68 +155,25 @@ export const objIdentityFactor = defineObject({
   apiName: "IdentityFactor",
   displayName: "Identity Factor",
   pluralDisplayName: "Identity Factors",
-  description: "A single verifiable identity factor (crypto wallet, SNS account, passkey, etc.) that can be bound to a believer's DID.",
+  description: "A single verifiable identity factor (crypto wallet or social account) that can be bound to a believer identity.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     factorClass: str(),
+    factorType: str(),
     proofMethod: str(),
-    isSelfSovereign: bool(),
-    verificationStatus: str(),
+    isVerified: bool(),
+    verificationDigest: str(),
     boundAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objVerificationChallenge = defineObject({
-  apiName: "VerificationChallenge",
-  displayName: "Verification Challenge",
-  pluralDisplayName: "Verification Challenges",
-  description: "A cryptographic challenge issued to prove possession or control of an identity factor before binding.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    challengeNonce: str(),
-    challengeExpiry: ts(),
-    challengeIssuedAt: ts(),
-    isAnswered: bool(),
-    responseHash: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objBindingRevocation = defineObject({
-  apiName: "BindingRevocation",
-  displayName: "Binding Revocation",
-  pluralDisplayName: "Binding Revocations",
-  description: "A record of a revoked identity factor binding, preserving the revocation event for audit and credential invalidation.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    revocationReason: str(),
-    revokedAt: ts(),
-    revocationSignature: str(),
-    propagatedToCredentials: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -179,21 +183,25 @@ export const objPersonhoodCredential = defineObject({
   apiName: "PersonhoodCredential",
   displayName: "Personhood Credential",
   pluralDisplayName: "Personhood Credentials",
-  description: "A W3C Verifiable Credential asserting proof-of-personhood derived from aggregated identity factors.",
+  description: "A W3C Verifiable Credential asserting proof-of-personhood, minted when sufficient identity factors are verified.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    credentialSubject: str(),
-    credentialIssuer: str(),
-    issuedAt: ts(),
+    credentialSubjectDid: str(),
+    assuranceLevelAtMint: str(),
+    mintedAt: ts(),
     expiresAt: ts(),
-    factorCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isRevoked: bool(),
+    vcDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -203,20 +211,79 @@ export const objSocialBinding = defineObject({
   apiName: "SocialBinding",
   displayName: "Social Binding",
   pluralDisplayName: "Social Bindings",
-  description: "A binding record linking an external social platform account (X, GitHub, Google, Apple) to a believer's identity.",
+  description: "A record linking a social platform account (X, GitHub, Google, Apple) to a believer identity via cryptographic proof.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    platformName: str(),
-    platformSubject: str(),
-    bindingProofType: str(),
+    platform: str(),
+    platformUserId: str(),
+    proofType: str(),
     isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    boundAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objVerificationChallenge = defineObject({
+  apiName: "VerificationChallenge",
+  displayName: "Verification Challenge",
+  pluralDisplayName: "Verification Challenges",
+  description: "A cryptographic challenge issued to a believer to prove control over an identity factor.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    challengeNonce: str(),
+    targetFactorId: str(),
+    issuedAt: ts(),
+    expiresAt: ts(),
+    isSolved: bool(),
+    solutionDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objBindingRevocation = defineObject({
+  apiName: "BindingRevocation",
+  displayName: "Binding Revocation",
+  pluralDisplayName: "Binding Revocations",
+  description: "A record of a revoked identity factor binding, preserving the revocation trail for audit.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    revokedFactorId: str(),
+    revocationReason: str(),
+    revokedAt: ts(),
+    revocationDigest: str(),
+    isFinalized: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -236,86 +303,17 @@ export const linkHasIdentityFactor = defineLink({
   toMany: {
     object: objIdentityFactor,
     metadata: {
-      apiName: "parentIdentity",
-      displayName: "parentIdentity",
-      pluralDisplayName: "parentIdentity",
+      apiName: "owningIdentity",
+      displayName: "owningIdentity",
+      pluralDisplayName: "owningIdentity",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRequiresChallenge = defineLink({
-  apiName: "requiresChallenge",
-  one: {
-    object: objIdentityFactor,
-    metadata: {
-      apiName: "pendingChallenges",
-      displayName: "pendingChallenges",
-      pluralDisplayName: "pendingChallenges",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objVerificationChallenge,
-    metadata: {
-      apiName: "targetFactor",
-      displayName: "targetFactor",
-      pluralDisplayName: "targetFactor",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkRevokesBinding = defineLink({
-  apiName: "revokesBinding",
-  one: {
-    object: objBindingRevocation,
-    metadata: {
-      apiName: "revokedFactors",
-      displayName: "revokedFactors",
-      pluralDisplayName: "revokedFactors",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objIdentityFactor,
-    metadata: {
-      apiName: "sourceRevocation",
-      displayName: "sourceRevocation",
-      pluralDisplayName: "sourceRevocation",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkIssuesCredential = defineLink({
-  apiName: "issuesCredential",
-  one: {
-    object: objBelieverIdentity,
-    metadata: {
-      apiName: "issuedCredentials",
-      displayName: "issuedCredentials",
-      pluralDisplayName: "issuedCredentials",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objPersonhoodCredential,
-    metadata: {
-      apiName: "issuingIdentity",
-      displayName: "issuingIdentity",
-      pluralDisplayName: "issuingIdentity",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkContainsSocialBinding = defineLink({
-  apiName: "containsSocialBinding",
+export const linkHasSocialBinding = defineLink({
+  apiName: "hasSocialBinding",
   one: {
     object: objIdentityFactor,
     metadata: {
@@ -337,17 +335,132 @@ export const linkContainsSocialBinding = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkHasVerificationChallenge = defineLink({
+  apiName: "hasVerificationChallenge",
+  one: {
+    object: objIdentityFactor,
+    metadata: {
+      apiName: "challenges",
+      displayName: "challenges",
+      pluralDisplayName: "challenges",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objVerificationChallenge,
+    metadata: {
+      apiName: "targetFactor",
+      displayName: "targetFactor",
+      pluralDisplayName: "targetFactor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkHasPersonhoodCredential = defineLink({
+  apiName: "hasPersonhoodCredential",
+  one: {
+    object: objBelieverIdentity,
+    metadata: {
+      apiName: "credentials",
+      displayName: "credentials",
+      pluralDisplayName: "credentials",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPersonhoodCredential,
+    metadata: {
+      apiName: "subjectIdentity",
+      displayName: "subjectIdentity",
+      pluralDisplayName: "subjectIdentity",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkHasBindingRevocation = defineLink({
+  apiName: "hasBindingRevocation",
+  one: {
+    object: objIdentityFactor,
+    metadata: {
+      apiName: "revocations",
+      displayName: "revocations",
+      pluralDisplayName: "revocations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBindingRevocation,
+    metadata: {
+      apiName: "revokedFactor",
+      displayName: "revokedFactor",
+      pluralDisplayName: "revokedFactor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "shomeiBelieverIdentityToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "shomeiBelieverIdentityGovernedRecords",
+      displayName: "shomeiBelieverIdentityGovernedRecords",
+      pluralDisplayName: "shomeiBelieverIdentityGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBelieverIdentity,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "shomeiBelieverIdentityToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "shomeiBelieverIdentityDomainItems",
+      displayName: "shomeiBelieverIdentityDomainItems",
+      pluralDisplayName: "shomeiBelieverIdentityDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBelieverIdentity,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionBindIdentityFactor = defineCreateObjectAction({
   objectType: objIdentityFactor,
   apiName: "bind-identity-factor",
   displayName: "Bind Identity Factor",
-  description: "Bind a new identity factor to a believer's DID after successful challenge verification.",
+  description: "Bind a new cryptographic or social identity factor to a believer identity, initiating verification.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     factorClass: reqStr(),
+    factorType: reqStr(),
     proofMethod: reqStr(),
-    isSelfSovereign: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -360,32 +473,13 @@ export const actionIssueVerificationChallenge = defineCreateObjectAction({
   objectType: objVerificationChallenge,
   apiName: "issue-verification-challenge",
   displayName: "Issue Verification Challenge",
-  description: "Issue a cryptographic challenge to prove control of an identity factor before binding.",
+  description: "Issue a cryptographic challenge to a believer to prove control over a bound identity factor.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     challengeNonce: reqStr(),
-    challengeExpiry: reqTs(),
-    challengeIssuedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRevokeFactorBinding = defineCreateObjectAction({
-  objectType: objBindingRevocation,
-  apiName: "revoke-factor-binding",
-  displayName: "Revoke Factor Binding",
-  description: "Revoke a previously bound identity factor, invalidating dependent credentials.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    revocationReason: reqStr(),
-    revokedAt: reqTs(),
-    revocationSignature: reqStr(),
+    targetFactorId: reqStr(),
+    issuedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -398,13 +492,13 @@ export const actionMintPersonhoodCredential = defineCreateObjectAction({
   objectType: objPersonhoodCredential,
   apiName: "mint-personhood-credential",
   displayName: "Mint Personhood Credential",
-  description: "Issue a W3C Verifiable Credential for proof-of-personhood based on aggregated verified factors.",
+  description: "Mint a W3C Verifiable Credential for proof-of-personhood when sufficient factors are verified.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    credentialSubject: reqStr(),
-    credentialIssuer: reqStr(),
-    issuedAt: reqTs(),
+    credentialSubjectDid: reqStr(),
+    assuranceLevelAtMint: reqStr(),
+    mintedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -417,13 +511,32 @@ export const actionRecordSocialBinding = defineCreateObjectAction({
   objectType: objSocialBinding,
   apiName: "record-social-binding",
   displayName: "Record Social Binding",
-  description: "Record a social platform account binding with its verification proof.",
+  description: "Record a social platform account binding with its cryptographic proof to an identity factor.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    platformName: reqStr(),
-    platformSubject: reqStr(),
-    bindingProofType: reqStr(),
+    platform: reqStr(),
+    platformUserId: reqStr(),
+    proofType: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRevokeFactorBinding = defineCreateObjectAction({
+  objectType: objBindingRevocation,
+  apiName: "revoke-factor-binding",
+  displayName: "Revoke Factor Binding",
+  description: "Revoke a previously bound identity factor, creating an immutable revocation record.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    revokedFactorId: reqStr(),
+    revocationReason: reqStr(),
+    revokedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
